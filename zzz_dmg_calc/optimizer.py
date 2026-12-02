@@ -78,7 +78,8 @@ from .anomalies import AnomalyData, load_anomalies
 from .api import (
     AnomalyResults, CalcConfig, CalcResults, attack_element, calculate,
     calculate_anomaly, calculate_sheer, _engine_buff_bonus,
-    _engine_passive_bonuses, _kit_contributions, _resolve_engine_rank,
+    _engine_passive_bonuses, _kit_contributions, _partial_disorder,
+    _resolve_engine_rank,
 )
 from .constants import Constants, load_constants
 from .discs import (
@@ -3120,6 +3121,10 @@ def _anomaly_model(config, objective, agent, attr, engine, boss, rank, data,
         objective.endswith("_stunned"), stun_base,
         list(config.external_daze_bonuses) + kit["daze_bonus"],
     )
+    # Kafka's Disorder stun floor (kit total is Disorder-gated) — mirrors
+    # calculate_anomaly.
+    if kind == "disorder" and kit["disorder_stun_floor"]:
+        stun = max(stun, 1.0 + kit["disorder_stun_floor"])
     # "full" multiplies the per-proc value by the anomaly's proc count.
     hits_factor = hits if objective.startswith("full") else 1
     # Refringe (Lumiflux teammate) is a kit constant in its own zone —
@@ -3155,18 +3160,20 @@ def _anomaly_model(config, objective, agent, attr, engine, boss, rank, data,
         def mult_of_ap(ap: float) -> float:
             return const_mult
         mult_affine = affine(const_mult)
-    elif kind == "disorder" and config.polarity_disorder:
+    elif kind == "disorder" and (
+            partial := _partial_disorder(agent, config, anomaly_data)):
+        # Partial Disorder: Yanagi's Polarity or the attacker's own
+        # variant (Kafka) — same rule as calculate_anomaly.
         base_disorder = formulas.burst_conversion_mult(
             rule.base, rule.time_mult, rule.window,
             config.disorder_elapsed_seconds, extra_mult=0.0,
         )
-        polarity = anomaly_data.polarity
-        polarity_coeff = polarity.coefficient(config.polarity_special_level)
+        _, fraction, polarity_coeff = partial
         def mult_of_ap(ap: float) -> float:
-            return (polarity.fraction * base_disorder
+            return (fraction * base_disorder
                     + disorder_additive + polarity_coeff * (ap / 100.0))
         mult_affine = affine(
-            polarity.fraction * base_disorder + disorder_additive
+            fraction * base_disorder + disorder_additive
             + polarity_coeff * ap_const / 100.0,
             (_B_AP, polarity_coeff / 100.0))
     elif kind == "disorder":
@@ -3181,7 +3188,9 @@ def _anomaly_model(config, objective, agent, attr, engine, boss, rank, data,
         mv = anomaly_data.abloom.mv_per_10_ap[dealt_element]
         m2 = (anomaly_data.abloom.m2_factor if config.mindscapes.get(2)
               else 1.0)
-        abloom_base = anomaly.mult * (mv / 100.0) * m2
+        # × her Potential's Abloom ratio (multiplicative on M2).
+        abloom_base = (anomaly.mult * (mv / 100.0) * m2
+                       * (1.0 + kit["abloom_ratio"]))
         def mult_of_ap(ap: float) -> float:
             return abloom_base * (ap / 10.0)
         mult_affine = affine(abloom_base * ap_const / 10.0,

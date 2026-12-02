@@ -925,6 +925,65 @@
         ]
       },
       "passive_note": "Anby's signature, A-RANK Stun engine (added 2026-10-29, zenless-optimizer datamine DemaraBatteryMarkII: wengine params R1 [0.15, 0.18, 8] to R5 [0.24, 0.275, 8]; matches nanoka live 3.3 weapon 13101 R1-R5 text). Lv. 60 base ATK 624 (atk_base 42, the A-rank curve), advanced stat Impact% 15 (0.06 x 2.5) - Daze buildup only, tracked but not damage. The Electric DMG% part is modeled (always on). The Energy Generation Rate +18% (R1) to +27.5% (R5) for 8s after a Dodge Counter or Assist Attack hit is resource-only, not modeled. In-game a W-Engine's passive only works on an agent of the matching Specialty (Stun) - the calculator does not check this, as for every engine. On Anby her Physical hits (Turbo Volt 1-3, Dash Attack) wrongly get the Electric bonus - see her _note."
+    },
+    "requiem_araneae": {
+      "name": "Requiem Araneae",
+      "base_atk": 713,
+      "advanced_stat": { "Energy Regen%": 0.6 },
+      "refinement": {
+        "rank": 1,
+        "max_rank": 5,
+        "conditional_buffs": [
+          {
+            "name": "A Thousand Silken Threads: Anomaly Proficiency",
+            "bracket": "anomaly_proficiency",
+            "modes": ["anomaly", "disorder", "vortex"],
+            "per_stack_by_rank": [30, 35, 39, 44, 48],
+            "max_stacks": 3,
+            "auto": true,
+            "note": "When the equipper deals Electric DMG with an EX Special Attack: Anomaly Proficiency +30 (R1) to +48 (R5) per stack for 30s, max 3 stacks (durations tracked separately; once per skill use). Kafka's Hunter's Overture strings 3 EX Specials per activation, so the counter sits at 3 - RAMP-UP, auto-applied at max. Flat AP per stack, anomaly modes only (Weeping Gemini bracket)."
+          },
+          {
+            "name": "A Thousand Silken Threads (3 stacks): DMG",
+            "per_stack_by_rank": [0.30, 0.35, 0.39, 0.44, 0.48],
+            "max_stacks": 3,
+            "at_max_only": true,
+            "auto": true,
+            "note": "At ALL 3 stacks (and only then): DMG dealt by the equipper +30% (R1) to +48% (R5) - ordinary DMG% bracket, every element and mode. 3.5 beta numbers (user decision 2026-12-02: newest data); live 3.4 printed 35 / 40.3 / 45.5 / 50.8 / 56%."
+          },
+          {
+            "name": "A Thousand Silken Threads (3 stacks): Disorder DMG",
+            "bracket": "anomaly_buff",
+            "modes": ["disorder"],
+            "per_stack_by_rank": [0.15, 0.17, 0.20, 0.22, 0.24],
+            "max_stacks": 3,
+            "at_max_only": true,
+            "auto": true,
+            "note": "At ALL 3 stacks: the equipper's Disorder DMG +15% (R1) to +24% (R5) - Anomaly/Disorder Buff Multiplier bracket, Disorder mode only (Kafka's Polarity Disorder and Lightning Surges are Disorder DMG). Unchanged between 3.4 and 3.5."
+          }
+        ]
+      },
+      "passive_note": "Kafka's signature (S-rank Anomaly engine, added 2026-12-02; PROVISIONAL - nanoka 3.5.0+20904810 weapon 14165 'Weapon_S_1651', frzyc has no entry). Base 48 -> Lv. 60 base ATK 713 (standard curve), advanced stat Energy Regen 24% x 2.5 = 60% - feeds Kafka's Additional Ability (Anomaly Mastery from initial Energy Regen above 1.2, buildup only), not damage. All three Silken Threads parts share ONE 3-stack counter (Severed Innocence pattern): the AP part scales per stack, the DMG and Disorder parts are all-or-nothing at 3."
+    },
+    "iridescent_starsong": {
+      "name": "Iridescent Starsong",
+      "base_atk": 713,
+      "advanced_stat": { "HP%": 0.3 },
+      "refinement": {
+        "rank": 1,
+        "max_rank": 5,
+        "squad_buffs": [
+          {
+            "name": "Grand Nocturne: squad DMG",
+            "kind": "dmg_bonus",
+            "values": [0.085, 0.098, 0.11, 0.123, 0.136],
+            "max_stacks": 2,
+            "auto": true,
+            "note": "When the equipper launches an Aftershock: ALL squad members' DMG +8.5% (R1) to +13.6% (R5) per stack for 20s, max 2 stacks (+17% R1 / +27.2% R5), repeats refresh. Robin's Aftershocks fire every 10s off any teammate hit (Lin-0: even Defensive Assists), so it stays at 2 - RAMP-UP, auto-applied at max. Ordinary DMG% bracket; only one instance per squad."
+          }
+        ]
+      },
+      "passive_note": "Robin's signature (S-rank Defense engine, added 2026-12-02; PROVISIONAL - nanoka 3.5.0+20904810 weapon 14166 'Weapon_S_1661', identical to live 3.4; frzyc has no entry). Base 48 -> Lv. 60 base ATK 713, advanced stat HP% 12 x 2.5 = 30% (Lin-0: makes her 26,000 initial HP for a maxed Guardian Aria easy). NOT MODELED: Shield granted +15% (R1) to +24% (R5) (defensive) and, on granting a Shield, the whole squad's LACERATION DMG +15% (R1) to +24% (R5) for 20s (max 30s) - Laceration is the Armorer mechanic, which this calculator does not model (Lin-0 calls it the engine's highest-value part in Armorer teams)."
     }
   }
 }

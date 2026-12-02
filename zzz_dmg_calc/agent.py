@@ -75,13 +75,22 @@ class AgentError(ValueError):
 #: ``anomaly_hits_add`` (Phoenix M2: Burn lasts 2s longer) adds procs to
 #: the full-duration count of a plain anomaly; ``impact_pct`` is one of
 #: the SCALING_ONLY_KINDS below.
+#: ``abloom_ratio`` (3.4, Vivian's Potential: "Abloom DMG ratio +20%")
+#: scales Vivian's AP-scaled Abloom multiplier by ``(1 + Σ ratio)`` — on
+#: top of her M2's ×1.30 (multiplicative, user decision 2026-12-02,
+#: PROVISIONAL). ``disorder_stun_floor`` (3.5, Kafka's core) raises the
+#: Stun DMG Multiplier of DISORDER damage to at least ``1 + value``,
+#: stunned or not ("an additional 40% special Stun DMG Multiplier ... if
+#: already Stunned and no higher than 140%, treated as 140%"); several
+#: sources combine by MAX, never by sum.
 KIT_EFFECT_KINDS = ("crit_rate", "crit_dmg", "dmg_bonus", "res_shred",
                     "dmg_taken", "flat_atk", "atk_pct", "daze_bonus",
                     "anomaly_buff", "disorder_mult_add",
                     "anomaly_proficiency", "pen_ratio",
                     "sheer_force", "hp_pct", "sheer_dmg", "def_red",
                     "refringe", "anomaly_crit_rate", "anomaly_crit_dmg",
-                    "anomaly_hits_add", "impact_pct")
+                    "anomaly_hits_add", "impact_pct",
+                    "abloom_ratio", "disorder_stun_floor")
 
 #: Kinds with NO damage term: they raise a stat of their OWNER that one of
 #: the owner's real-time scaling inputs reads (``EffectScaling.realtime``).
@@ -284,6 +293,15 @@ class KitEffect:
     ``abloom_only`` gates the effect to Abloom instances: anomaly mode
     with Vivian's ``abloom`` or an ``anomaly_mult_override`` (Phoenix's
     Abloom CRIT DMG +40% and her M6 DEF ignore).
+
+    ``specialties`` gates the effect to an ON-FIELD agent of one of those
+    Specialties — the RECEIVER, not the owner (Robin's "all Stun
+    characters in the squad gain 800 ATK").
+
+    ``disorder_variants`` gates the effect to the owner's own partial-
+    Disorder variants (see :class:`DisorderVariant`): it applies only in
+    Disorder mode while ``config.disorder_variant`` is one of these keys
+    (Kafka's M1 "Lightning Surge ignores 15% RES", not her Polarity).
     """
 
     kind: str
@@ -296,6 +314,8 @@ class KitEffect:
     squad: bool = False
     abloom_only: bool = False
     element_not: str | None = None
+    specialties: tuple[str, ...] | None = None
+    disorder_variants: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -414,6 +434,33 @@ class LuminizeData:
 
 
 @dataclass(frozen=True)
+class DisorderVariant:
+    """One PARTIAL Disorder an agent's skill fires (``disorder_variants``).
+
+    Generalises Yanagi's Polarity Disorder: the trigger deals ``fraction``
+    of a Disorder on the enemy's EXISTING anomaly (same element allowed,
+    nothing is consumed) plus an AP term — per trigger the burst
+    multiplier is ``fraction × (base + time decay) + Disorder-mult
+    additives at FULL + ap_coeff × AP / 100``, the rule calibrated in-game
+    on Yanagi 2026-07-05. ``ap_coeff`` is the datamine's display "X% of
+    Anomaly Proficiency" / 10000 at skill Lv. 12 (Yanagi's 3200% = 0.32).
+
+    ``requires_mindscape`` names the Mindscape that unlocks the trigger
+    (Kafka's M4 Lightning Surge). The API refuses the variant without
+    that toggle when the mindscape HAS one; a documentation-only
+    mindscape cannot be ticked, so there picking the variant is the
+    user's ownership declaration (front ends label it with the level).
+    """
+
+    key: str
+    name: str
+    fraction: float
+    ap_coeff: float = 0.0
+    requires_mindscape: int | None = None
+    note: str = ""
+
+
+@dataclass(frozen=True)
 class Agent:
     """Preset agent at Lv. 60 with max core skill.
 
@@ -483,6 +530,10 @@ class Agent:
     # Lumiflux only: the Luminize skill table (Remielle). ``None`` for
     # every other agent — the Luminize mode refuses to run without it.
     luminize: LuminizeData | None = None
+    # Partial-Disorder triggers of the agent's own skills (Kafka's
+    # Polarity Disorder and Lightning Surges), keyed, in data order.
+    # Empty for everyone else; Yanagi keeps her legacy polarity path.
+    disorder_variants: dict[str, DisorderVariant] = field(default_factory=dict)
 
     def total_base_atk(self) -> float:
         """Agent-side base ATK bucket: own base + flat core skill ATK."""
@@ -681,13 +732,36 @@ def _parse_kit_buff(raw, where: str, allow_squad: bool = False,
                 f"{where}: effect 'squad' is only valid on Potential "
                 f"levels (team buffs are squad-wide already)"
             )
+        specialties = item.get("specialties")
+        if specialties is not None:
+            if (not isinstance(specialties, list) or not specialties
+                    or any(s not in SPECIALTIES for s in specialties)):
+                raise AgentError(
+                    f"{where}: effect 'specialties' must be a non-empty list "
+                    f"from {list(SPECIALTIES)}"
+                )
+            specialties = tuple(specialties)
+        variants = item.get("disorder_variants")
+        if variants is not None:
+            # Keys are checked against the owner's own variant block once
+            # the whole agent is parsed (load_agents).
+            if (not isinstance(variants, list) or not variants
+                    or any(not isinstance(v, str) or not v.strip()
+                           for v in variants)):
+                raise AgentError(
+                    f"{where}: effect 'disorder_variants' must be a "
+                    f"non-empty list of variant keys"
+                )
+            variants = tuple(variants)
         effects.append(KitEffect(kind=kind, value=float(value),
                                  skill_tag=skill_tag, scaling=scaling,
                                  modes=modes, element=element,
                                  at_max_stacks=flags["at_max_stacks"],
                                  squad=flags["squad"],
                                  abloom_only=flags["abloom_only"],
-                                 element_not=element_not))
+                                 element_not=element_not,
+                                 specialties=specialties,
+                                 disorder_variants=variants))
     condition = raw.get("condition")
     if condition is not None:
         if not isinstance(condition, dict) or not condition:
@@ -911,6 +985,58 @@ def _parse_luminize(raw, agent_key: str) -> LuminizeData | None:
     )
 
 
+def _parse_disorder_variants(raw, agent_key: str,
+                             mindscapes: dict[int, Mindscape]
+                             ) -> dict[str, DisorderVariant]:
+    """Validate the optional 'disorder_variants' list (Kafka).
+
+    Each entry: ``{"key", "name", "fraction" (0 < f <= 1), "ap_coeff"
+    (>= 0, default 0), "requires_mindscape" (optional 1..6, must be a
+    defined mindscape), "note"}``.
+    """
+    if raw is None:
+        return {}
+    where = f"Agent '{agent_key}' disorder_variants"
+    if not isinstance(raw, list) or not raw:
+        raise AgentError(f"{where} must be a non-empty list")
+    variants: dict[str, DisorderVariant] = {}
+    for i, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            raise AgentError(f"{where}[{i}] must be an object")
+        key = entry.get("key")
+        if not isinstance(key, str) or not key.strip():
+            raise AgentError(f"{where}[{i}] needs a 'key'")
+        if key in variants:
+            raise AgentError(f"{where}: duplicate key {key!r}")
+        name = entry.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise AgentError(f"{where} '{key}' needs a 'name'")
+        fraction = entry.get("fraction")
+        if (isinstance(fraction, bool) or not isinstance(fraction, (int, float))
+                or not 0 < fraction <= 1):
+            raise AgentError(
+                f"{where} '{key}': 'fraction' must be a number in (0, 1]"
+            )
+        ap_coeff = entry.get("ap_coeff", 0.0)
+        if (isinstance(ap_coeff, bool) or not isinstance(ap_coeff, (int, float))
+                or ap_coeff < 0):
+            raise AgentError(f"{where} '{key}': 'ap_coeff' must be >= 0")
+        requires = entry.get("requires_mindscape")
+        if requires is not None and (
+                isinstance(requires, bool) or not isinstance(requires, int)
+                or requires not in mindscapes):
+            raise AgentError(
+                f"{where} '{key}': 'requires_mindscape' must name one of the "
+                f"agent's mindscapes {sorted(mindscapes)}"
+            )
+        variants[key] = DisorderVariant(
+            key=key, name=name, fraction=float(fraction),
+            ap_coeff=float(ap_coeff), requires_mindscape=requires,
+            note=str(entry.get("note", "")),
+        )
+    return variants
+
+
 def load_agents(path: Path = DATA_FILE) -> dict[str, Agent]:
     """Load and validate the preset agent list.
 
@@ -1025,6 +1151,25 @@ def load_agents(path: Path = DATA_FILE) -> dict[str, Agent]:
                     f"Potential level, but the agent has none modeled"
                 )
 
+        disorder_variants = _parse_disorder_variants(
+            entry.get("disorder_variants"), key, mindscapes)
+        # A variant-gated effect must name the OWNER's variants — a typo
+        # would otherwise silently never apply.
+        all_buffs = [b for b in (core_passive, additional_ability) if b]
+        all_buffs += [m.buff for m in (*mindscapes.values(),
+                                       *potentials.values()) if m.buff]
+        all_buffs += [*team_buffs, *riders]
+        for buff in all_buffs:
+            for effect in buff.effects:
+                unknown = set(effect.disorder_variants or ()) - set(
+                    disorder_variants)
+                if unknown:
+                    raise AgentError(
+                        f"Agent '{key}' '{buff.name}': unknown "
+                        f"disorder_variants {sorted(unknown)}; the agent "
+                        f"defines {list(disorder_variants)}"
+                    )
+
         hp_conversion = entry.get("sheer_force_hp_conversion", 0.0)
         if isinstance(hp_conversion, bool) or not isinstance(
                 hp_conversion, (int, float)) or hp_conversion < 0:
@@ -1070,6 +1215,7 @@ def load_agents(path: Path = DATA_FILE) -> dict[str, Agent]:
             potential_note=potential_note,
             potentials=potentials,
             luminize=_parse_luminize(entry.get("luminize"), key),
+            disorder_variants=disorder_variants,
         )
     return agents
 

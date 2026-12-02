@@ -402,6 +402,12 @@
       term (5% + Lv×2.25%) × AP. PROVISIONAL</label>
       <input type="number" id="polarity-lvl" value="12" min="1" max="16" step="1">
     </div>
+    <div id="disorder-variant-wrap" style="display:none;max-width:460px;margin-top:4px"
+         title="Partial Disorders this agent's own skills fire (Kafka's Polarity Disorder and Lightning Surges): a FRACTION of a full Disorder on the enemy's EXISTING anomaly (same element allowed, nothing is consumed) plus an AP-scaled term. One trigger = the burst result; sum triggers per rotation. PROVISIONAL (datamine).">
+      <label>Disorder variant — the agent's own partial-Disorder trigger
+        (fraction of a Disorder + AP term, on the enemy's existing anomaly)</label>
+      <select id="disorder-variant"></select>
+    </div>
     <div class="row c3" id="anomaly-inputs-2" style="display:none">
       <div id="disorder-add-wrap"><label>Additive base-mult % — manual, for sources not modeled as a toggle above (Velina's Windbite is the "Windbite: enhanced Vortex" team-buff checkbox — don't re-enter it here)</label>
         <input type="number" id="disorder-add" placeholder="0" step="any"></div>
@@ -1304,22 +1310,45 @@ function updateModeUI() {
   show("conv-element-wrap", mode === "disorder" || mode === "vortex");
   show("anom-elapsed-wrap", mode === "disorder" || mode === "vortex");
   show("disorder-add-wrap", mode === "disorder" || mode === "vortex");
-  $("polarity-wrap").style.display = mode === "disorder" ? "" : "none";
-  const polarity = mode === "disorder" && $("polarity-disorder").checked;
+  // Partial Disorders: an agent with its own disorder_variants (Kafka)
+  // picks one from a select; everyone else keeps Yanagi's checkbox.
+  const variants = agent.disorder_variants || [];
+  const hasVariants = variants.length > 0;
+  $("polarity-wrap").style.display =
+    mode === "disorder" && !hasVariants ? "" : "none";
+  show("disorder-variant-wrap", mode === "disorder" && hasVariants);
+  const vsel = $("disorder-variant");
+  const wantVariant = vsel.value || vsel.dataset.pending || "";
+  delete vsel.dataset.pending;
+  fillSelect(vsel, [["", "(full Disorder — no variant)"],
+    ...variants.map(v => [v.key,
+      `${v.name} — ${+(v.fraction * 100).toFixed(1)}% of a Disorder`
+      + (v.ap_coeff ? ` + ${+(v.ap_coeff * 10000).toFixed(0)}% AP` : "")
+      + (v.requires_mindscape ? ` (needs M${v.requires_mindscape})` : "")])]);
+  if ([...vsel.options].some(o => o.value === wantVariant))
+    vsel.value = wantVariant;
+  const variant = mode === "disorder" && hasVariants
+    ? variants.find(v => v.key === vsel.value) : null;
+  const polarity = mode === "disorder" && !hasVariants
+    && $("polarity-disorder").checked;
   $("polarity-lvl-wrap").style.display = polarity ? "" : "none";
+  // Either partial Disorder fires on the PRESENT anomaly (same element OK).
+  const partial = polarity || !!variant;
+  const partialFraction = variant ? variant.fraction : 0.15;
 
   // Element picker: what the burst converts (kept across rebuilds)
   const sel = $("conv-element");
   const kept = sel.value;
   if (mode === "disorder") {
-    // Normal Disorder needs a different element; Polarity Disorder fires on
-    // the enemy's existing anomaly and MAY be the same element (her Shock).
-    $("conv-element-label").textContent = polarity
+    // Normal Disorder needs a different element; a partial Disorder
+    // (Polarity / Kafka's variants) fires on the enemy's existing anomaly
+    // and MAY be the same element (her own Shock).
+    $("conv-element-label").textContent = partial
       ? "Anomaly present on the enemy" : "Anomaly being REPLACED";
     $("anom-elapsed-label").textContent =
       "Seconds since that anomaly was applied";
     fillSelect(sel, byLabel(Object.entries(DB.anomalies)
-      .filter(([el, a]) => a.supported && (polarity || el !== element))
+      .filter(([el, a]) => a.supported && (partial || el !== element))
       .map(([el, a]) => [el, `${a.name} [${el}]`])));
   } else if (mode === "vortex") {
     $("conv-element-label").textContent = "Anomaly INFUSED into the Windswept";
@@ -1354,7 +1383,11 @@ function updateModeUI() {
     if (r) hint = `Burst = (${+(r.base * 100).toFixed(0)}% + additive buffs + `
       + `${+(r.time_mult * 100).toFixed(1)}%/s remaining in a ${r.window}s window) × ATK`
       + (polarity ? ` × 0.15 (Polarity Disorder, per tick — repeatable)` : "")
-      + ` — dealt as the ${polarity ? "PRESENT" : "REPLACED"} element. `
+      + (variant ? ` × ${+partialFraction.toFixed(3)} (${variant.name}, per trigger`
+          + (variant.ap_coeff
+            ? ` — plus ${+(variant.ap_coeff * 10000).toFixed(0)}% of AP added to the multiplier`
+            : "") + `)` : "")
+      + ` — dealt as the ${partial ? "PRESENT" : "REPLACED"} element. `
       + `PROVISIONAL (datamine) until calibrated.`;
   } else if (mode === "vortex") {
     const r = DB.vortex[sel.value];
@@ -1391,6 +1424,8 @@ const KIT_KIND_LABELS = {
   anomaly_crit_rate: "Anomaly CRIT Rate", anomaly_crit_dmg: "Anomaly CRIT DMG",
   anomaly_hits_add: "extra anomaly ticks",
   impact_pct: "own Impact% (feeds their Impact-scaled buffs)",
+  abloom_ratio: "Vivian Abloom ratio (× on top of M2)",
+  disorder_stun_floor: "Disorder Stun DMG mult floor (1 + value)",
 };
 
 //: Kit kinds whose values are plain numbers, not fractions.
@@ -1432,12 +1467,18 @@ function effectLabel(effect, maxStacks) {
   const perStack = effect.at_max_stacks ? " (only at MAX stacks)"
     : (maxStacks > 1 ? "/stack" : "");
   // Mode/element gates (e.g. Velina's Vortex-only RES ignore), Abloom-only
-  // riders (Phoenix), and Potential effects that reach the whole squad.
+  // riders (Phoenix), receiver Specialty gates (Robin's Stun-only ATK),
+  // partial-Disorder gates (Kafka's Lightning Surge), and Potential
+  // effects that reach the whole squad.
   const gates = [
     ...(effect.modes || []),
     ...(effect.element ? [effect.element] : []),
     ...(effect.element_not ? [`non-${effect.element_not}`] : []),
     ...(effect.abloom_only ? ["Abloom only"] : []),
+    ...(effect.specialties
+      ? [`${effect.specialties.join("/")} agents only`] : []),
+    ...(effect.disorder_variants
+      ? [`only: ${effect.disorder_variants.join(", ")}`] : []),
   ];
   const gate = (gates.length ? ` [${gates.join("/")}]` : "")
     + (effect.squad ? " (squad)" : "");
@@ -3242,8 +3283,14 @@ function collectConfig() {
     abloom_element: $("abloom-element").value || null,
     disorder_replaced: mode === "disorder" ? $("conv-element").value : null,
     vortex_infused: mode === "vortex" ? $("conv-element").value : null,
-    polarity_disorder: mode === "disorder" && $("polarity-disorder").checked,
+    // An agent with its own variants (Kafka) never sends Yanagi's flag —
+    // a checkbox ticked earlier for Yanagi stays hidden but checked.
+    polarity_disorder: mode === "disorder"
+      && !(DB.agents[$("agent").value].disorder_variants || []).length
+      && $("polarity-disorder").checked,
     polarity_special_level: parseInt($("polarity-lvl").value, 10) || 12,
+    disorder_variant: mode === "disorder"
+      ? ($("disorder-variant").value || null) : null,
     disorder_elapsed_seconds: parseFloat($("anom-elapsed").value) || 0,
     external_disorder_mult_add: pct("disorder-add"),
     external_anomaly_buff: pct("anomaly-buff"),
@@ -4308,6 +4355,10 @@ function restoreState() {
     if (!el) continue;
     if (el.type === "checkbox") el.checked = value; else el.value = value;
   }
+  // The variant select is filled per agent by updateModeUI, which runs
+  // after this — park the saved choice for it to pick up.
+  if (state.fields && state.fields["disorder-variant"])
+    $("disorder-variant").dataset.pending = state.fields["disorder-variant"];
   const cards = document.querySelectorAll(".disc");
   (state.discs || []).forEach((d, i) => {
     const card = cards[i];
@@ -4436,6 +4487,7 @@ async function init() {
   $("mode").addEventListener("change", updateModeUI);
   $("conv-element").addEventListener("change", updateModeUI);
   $("polarity-disorder").addEventListener("change", updateModeUI);
+  $("disorder-variant").addEventListener("change", updateModeUI);
   $("abloom").addEventListener("change", updateModeUI);
   $("anom-mv").addEventListener("input", updateModeUI);
   $("calc").addEventListener("click", runCalc);

@@ -245,6 +245,10 @@ def frontend_payload(data: AppData) -> dict:
                     "at_max_stacks": e.at_max_stacks,
                     "squad": e.squad,
                     "abloom_only": e.abloom_only,
+                    "specialties": (list(e.specialties)
+                                    if e.specialties else None),
+                    "disorder_variants": (list(e.disorder_variants)
+                                          if e.disorder_variants else None),
                     "scaling": (
                         None if e.scaling is None else {
                             "input": e.scaling.input,
@@ -302,6 +306,15 @@ def frontend_payload(data: AppData) -> dict:
                         for k, sk in a.luminize.skills.items()
                     },
                 },
+                # Partial-Disorder triggers (Kafka), in data order — the
+                # Disorder mode's "variant" select.
+                "disorder_variants": [
+                    {"key": v.key, "name": v.name, "fraction": v.fraction,
+                     "ap_coeff": v.ap_coeff,
+                     "requires_mindscape": v.requires_mindscape,
+                     "note": v.note}
+                    for v in a.disorder_variants.values()
+                ],
                 "potential_name": a.potential_name,
                 "potential_note": a.potential_note,
                 "potentials": {
@@ -761,6 +774,11 @@ def _build_config(body: dict) -> CalcConfig:
             bool(body.get("polarity_disorder")) if mode == "disorder" else False
         ),
         polarity_special_level=int(body.get("polarity_special_level") or 12),
+        # Kafka's partial-Disorder trigger (the API validates the key).
+        disorder_variant=(
+            (str(body.get("disorder_variant") or "") or None)
+            if mode == "disorder" else None
+        ),
         anomaly_mult_override=(
             (_number(body, "anomaly_mult_override") or None)
             if mode == "anomaly" else None

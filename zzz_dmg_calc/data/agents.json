@@ -1747,8 +1747,68 @@
           "note": "Requires Vivian at Mindscape 1. Enemies under her Prophecy take +16% Anomaly/Disorder DMG from ALL squad members. Same as her M1 mindscape: never apply both at once."
         }
       ],
+      "potential": {
+        "name": "Potential Awakening: Ballad of Stars and Moonlight",
+        "note": "Track 'Silhouette of Longing I-VI' (in-game levels I..VI stored as 1..6; levels replace each other). Level I is a KIT REWORK with no stat line; II..VI each repeat the whole effect set at a higher value. SQUAD-FACING parts (squad: true): the Featherbloom DMG stacks and the Disorder DMG bonus - as a SUPPORT pick the level you own in her support slot's Potential select; as the ON-FIELD agent the level also gives her the self-only Abloom ratio. NOT MODELED: Featherbloom Anomaly Buildup Rate +11/17/23/29/35% (buildup) and Vivian's Anomaly Mastery +2/3/4/5/6 per Featherbloom stack (AM only speeds buildup). Sources: nanoka 3.5.0+20904810 (newest, user decision 2026-12-02; identical numbers in live 3.4) character 1331 potential_detail 133100-133105 + potential-gated skill/passive variants. frzyc potentialParams is EMPTY and there is no Lin-0 Vivian guide, so every number here is PROVISIONAL.",
+        "levels": {
+          "1": {
+            "name": "Silhouette of Longing I",
+            "note": "Kit rework, no stat buff - documentation-only. Adds two EX Special follow-ups: EX Special Attack: Fluttering Frock - Plunge (after Violet Requiem / Noblewoman - Twirl; 528.4% +48.1%/Lv = 1057.5% at Lv. 12, recovers 1 Flight Feather, refills Guard Feathers, and now ALSO inflicts Vivian's Prophecy) and EX Special Attack: Noblewoman - Twirl (after Plunge; 220% +20%/Lv = 440% at Lv. 12, +1 Flight Feather, +1 more on a Perfect Dodge, enters Fluttering Frock). Feather economy: excess Flight Feathers become Flight Feather - Overflow (max 3) refunded below 5; teammates' EX Specials convert 1 Flight Feather to 1 Guard Feather (1.5s CD) while an enemy is anomalous; teammates' Perfect Assists give 1 Flight Feather (10s CD). Type the new moves' MVs as the skill multiplier (motion values stay user-entered)."
+          },
+          "2": {
+            "name": "Silhouette of Longing II",
+            "max_stacks": 1,
+            "effects": [
+              { "kind": "dmg_bonus", "value": 0.21, "squad": true },
+              { "kind": "anomaly_buff", "value": 0.15, "modes": ["disorder"], "squad": true },
+              { "kind": "abloom_ratio", "value": 0.20, "modes": ["anomaly"], "abloom_only": true }
+            ],
+            "note": "Each Featherbloom: the WHOLE SQUAD deals +7% DMG per stack, max 3, 30s (repeats reset) - stored FOLDED at 3 stacks (+21%) because her Additional Ability fires a Featherbloom on every teammate anomaly, so the stacks are near-permanent in an anomaly squad (Yidhari plain-toggle-at-max precedent). Whole squad's Disorder DMG +15% (Anomaly/Disorder Buff Multiplier bracket, like her Prophetic Tears). Vivian's Abloom DMG ratio +20%: multiplies her auto Abloom ON TOP of M2's x1.30 (user decision 2026-12-02 - multiplicative, PROVISIONAL; the additive reading would be ~4% lower at M2+P2). Not modeled: Featherbloom buildup +11%, AM +2/stack."
+          },
+          "3": {
+            "name": "Silhouette of Longing III",
+            "max_stacks": 1,
+            "effects": [
+              { "kind": "dmg_bonus", "value": 0.21, "squad": true },
+              { "kind": "anomaly_buff", "value": 0.15, "modes": ["disorder"], "squad": true },
+              { "kind": "abloom_ratio", "value": 0.31, "modes": ["anomaly"], "abloom_only": true }
+            ],
+            "note": "As level II (squad DMG +7% x 3 folded, squad Disorder DMG +15%) with Abloom DMG ratio +31%. Not modeled: Featherbloom buildup +17%, AM +3/stack."
+          },
+          "4": {
+            "name": "Silhouette of Longing IV",
+            "max_stacks": 1,
+            "effects": [
+              { "kind": "dmg_bonus", "value": 0.21, "squad": true },
+              { "kind": "anomaly_buff", "value": 0.15, "modes": ["disorder"], "squad": true },
+              { "kind": "abloom_ratio", "value": 0.42, "modes": ["anomaly"], "abloom_only": true }
+            ],
+            "note": "As level II (squad DMG +7% x 3 folded, squad Disorder DMG +15%) with Abloom DMG ratio +42%. Not modeled: Featherbloom buildup +23%, AM +4/stack."
+          },
+          "5": {
+            "name": "Silhouette of Longing V",
+            "max_stacks": 1,
+            "effects": [
+              { "kind": "dmg_bonus", "value": 0.21, "squad": true },
+              { "kind": "anomaly_buff", "value": 0.15, "modes": ["disorder"], "squad": true },
+              { "kind": "abloom_ratio", "value": 0.53, "modes": ["anomaly"], "abloom_only": true }
+            ],
+            "note": "As level II (squad DMG +7% x 3 folded, squad Disorder DMG +15%) with Abloom DMG ratio +53%. Not modeled: Featherbloom buildup +29%, AM +5/stack."
+          },
+          "6": {
+            "name": "Silhouette of Longing VI",
+            "max_stacks": 1,
+            "effects": [
+              { "kind": "dmg_bonus", "value": 0.21, "squad": true },
+              { "kind": "anomaly_buff", "value": 0.15, "modes": ["disorder"], "squad": true },
+              { "kind": "abloom_ratio", "value": 0.65, "modes": ["anomaly"], "abloom_only": true }
+            ],
+            "note": "As level II (squad DMG +7% x 3 folded, squad Disorder DMG +15%) with Abloom DMG ratio +65% (x1.65; x2.145 together with M2). Not modeled: Featherbloom buildup +35%, AM +6/stack."
+          }
+        }
+      },
       "default_engine": "flight_of_fancy",
-      "_note": "Ether anomaly attacker (Team 3, added 2026-07-04, zenless-optimizer datamine: HP 7674 / ATK 806 / DEF 607, AM 108, AP 118; max core ATK+75 AM+36). Her Prophecy (Ether DMG 55% ATK / 0.55s) is off-field DoT (deferred). M3/M5 not modeled. Anomaly/Abloom numbers PROVISIONAL until in-game calibration.\n\nABLOOM CALC (her signature; AP-SCALING, unlike Velina's fixed MV): Featherbloom on an anomalous target deals a SEPARATE instance = (MV% per 10 AP) x (the ORIGINAL anomaly's per-proc DMG). MV per element at max core: Ether 6.15 / Electric 3.2 / Fire 8 / Physical 0.75 / Ice 1.08 / Wind 0.32 (x1.3 with her M2). Recipe - run ANOMALY mode as the anomaly's element with the multiplier OVERRIDE = anomaly_base_mult x (MV/100) x (AP/10). Base mults: Corruption(ether) 0.625, Shock(electric) 1.25, Burn(fire) 0.50, Assault(physical) 7.13, Shatter(ice) 5.0, Windswept(wind) 12.5. EXAMPLE - Ether Corruption, Vivian AP 446: override = 0.625 x 0.0615 x 44.6 = 1.714 (the Abloom is ~2.74x the Corruption at that AP). Note: the 'per 10 AP' scales with VIVIAN's AP; the 'original anomaly DMG' uses whoever applied it (usually Vivian's own Corruption, so same AP). M2's x1.3 and its 15% RES ignore are separate toggles."
+      "_note": "Ether anomaly attacker (Team 3, added 2026-07-04, zenless-optimizer datamine: HP 7674 / ATK 806 / DEF 607, AM 108, AP 118; max core ATK+75 AM+36). Her Prophecy (Ether DMG 55% ATK / 0.55s) is off-field DoT (deferred). M3/M5 not modeled. Anomaly/Abloom numbers PROVISIONAL until in-game calibration.\n\nABLOOM CALC (her signature; AP-SCALING, unlike Velina's fixed MV): Featherbloom on an anomalous target deals a SEPARATE instance = (MV% per 10 AP) x (the ORIGINAL anomaly's per-proc DMG). MV per element at max core: Ether 6.15 / Electric 3.2 / Fire 8 / Physical 0.75 / Ice 1.08 / Wind 0.32 (x1.3 with her M2). Recipe - run ANOMALY mode as the anomaly's element with the multiplier OVERRIDE = anomaly_base_mult x (MV/100) x (AP/10). Base mults: Corruption(ether) 0.625, Shock(electric) 1.25, Burn(fire) 0.50, Assault(physical) 7.13, Shatter(ice) 5.0, Windswept(wind) 12.5. EXAMPLE - Ether Corruption, Vivian AP 446: override = 0.625 x 0.0615 x 44.6 = 1.714 (the Abloom is ~2.74x the Corruption at that AP). Note: the 'per 10 AP' scales with VIVIAN's AP; the 'original anomaly DMG' uses whoever applied it (usually Vivian's own Corruption, so same AP). M2's x1.3 and its 15% RES ignore are separate toggles. Since 2026-12-02 her Potential II-VI multiplies the auto Abloom by (1 + 0.20..0.65) ON TOP of M2 (user decision: multiplicative, PROVISIONAL) - see the potential block."
     },
     "rina": {
       "name": "Alexandrina Sebastiane (Rina)",
@@ -3308,6 +3368,233 @@
       },
       "default_engine": "demara_battery_mark_ii",
       "_note": "A-RANK electric STUNNER, the original Cunning Hares Anby (added 2026-10-29, zenless-optimizer datamine allStat_gen 'Anby' 1011 + sheet Anby.ts; nanoka live 3.3 character 1011 prints the same numbers). Not Soldier 0 - Anby (the S-rank 'anby_s'). Lv. 60 stats = base + growth x 59 + promotion: HP 603 + 81.8426 x 59 + 2069 = 7500.71, ATK 95 + 5.423 x 59 + 169 = 583.96, DEF 49 + 6.6882 x 59 + 169 = 612.60 -> stored 7500/583/612; Impact 118, AM 94, AP 93, Energy Regen 1.2; max core ATK+75, Impact+18 (buildup only). Cunning Hares (Nicole, Nekomata, Starlight Billy) - she satisfies their shared-Faction requirements, and the Electric agents' shared-Attribute ones. NO core_passive / additional_ability blocks: her Core (Fluctuating Voltage - Basic Attack: Thunderbolt, Special or EX Special launched after the 3rd Basic hit inflicts +32% to +64% (rank F) extra Daze, datamine coreParams) is Daze BUILDUP only, and her Additional Ability (Parallel Connection - needs a squadmate sharing her Attribute or Faction: +7.2 Energy when her Dodge Counter hits, once per 5s, abilityParams [7.2, 5]) is resource only. Her damage effects are M2 and M6 only; no team buffs, no Potential Awakening. ELEMENT CAVEAT (user decision 2026-10-29): her Basic Attack: Turbo Volt hits 1-3 and her Dash Attack: Taser Blast deal PHYSICAL DMG in-game, but this calculator deals her attribute (Electric) for every hit - those hits compute with Electric RES, Electric DMG% and Demara Battery Mark II's Electric bonus, which is wrong for them (low-multiplier filler; every other hit is Electric). No Lin-0 guide exists (the Mobalytics Anby page is a staff guide, not an approved source). PROVISIONAL until an in-game calibration. MULTIPLIERS at skill Lv. 12 (enter them with the matching tag): Basic Attack: Turbo Volt 63.1 / 67.8 / 228.0 (Physical) / 478.9% (Electric); Basic Attack: Thunderbolt 657.5% (all 'basic'); Dash Attack: Taser Blast 113.9% (Physical, 'dash'); Dodge Counter: Thunderclap 360.6%; Special Attack: Fork Lightning 186.9% ('special'); EX Special Attack: Lightning Bolt 1166.0% ('ex_special'); Chain Attack: Electro Engine 1085.8%; Ultimate: Overdrive Engine 3026.2%; Quick Assist: Thunderfall 124.4%; Assist Follow-Up: Lightning Whirl 670.7% (Defensive Assist: Flash deals Daze only)."
+    },
+    "kafka": {
+      "name": "Kafka",
+      "attribute": "electric",
+      "specialty": "anomaly",
+      "faction": "unknown_realm",
+      "level": 60,
+      "base_hp": 7788,
+      "base_atk": 797,
+      "base_def": 612,
+      "impact": 86,
+      "energy_regen": 1.2,
+      "anomaly_mastery": 112,
+      "anomaly_proficiency": 114,
+      "core_skill_bonuses": { "base_atk": 75, "anomaly_proficiency": 138 },
+      "core_passive": {
+        "name": "Terminating Sonata: Disorder Stun DMG Multiplier floor",
+        "max_stacks": 1,
+        "effects": [
+          { "kind": "disorder_stun_floor", "value": 0.40, "modes": ["disorder"] }
+        ],
+        "note": "Core Passive, max core (3.5): when ANY squad member deals Disorder DMG to an enemy that is NOT Stunned, the calculation includes an extra 40% special Stun DMG Multiplier (x1.40); on a Stunned enemy whose Stun DMG Multiplier is at most 140% it is treated as 140%. Modeled as a FLOOR: the Disorder's stun multiplier becomes max(x, 1.40) in both result columns - a boss at 150%+ stunned is unchanged. Every Kafka burst counts (Polarity Disorder and Lightning Surge are Disorder DMG). The squad half is the 'Terminating Sonata: squad Disorder stun floor' team buff - never tick both (the calculator takes the max anyway). The core's unconditional Anomaly Proficiency +84 is folded into core_skill_bonuses (Nangong precedent); Improvised Performance and the Lightning Surge triggers are resources / the disorder_variants below."
+      },
+      "additional_ability": {
+        "name": "Mercy Is Not Forgiveness: Shock +3s",
+        "max_stacks": 1,
+        "condition": { "teammate_specialty_any_of": ["support", "anomaly"] },
+        "effects": [
+          { "kind": "anomaly_hits_add", "value": 3, "element": "electric", "modes": ["anomaly"] }
+        ],
+        "note": "Needs a Support or Anomaly squadmate. Shock applied by Kafka lasts +3s = 3 more 1-second ticks on the full-duration Shock (Phoenix M2 precedent); Discordant Echo's Electric-Anomaly extension cap rises from 10s to 13s (rotation-dependent, not modeled). NOT MODELED: on entering combat / whenever a teammate applies an anomaly, her Anomaly MASTERY +10 per 0.12 INITIAL Energy Regen above 1.2 (cap +140 at ER 2.88), 30s - Anomaly Mastery only speeds up buildup."
+      },
+      "mindscapes": {
+        "1": {
+          "name": "Rhapsody of Enchanting Attire",
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "anomaly_buff", "value": 0.25, "modes": ["disorder"] },
+            { "kind": "res_shred", "value": 0.15, "disorder_variants": ["ls_recitative", "ls_core", "ls_basic", "ls_m4"] }
+          ],
+          "note": "Disorder DMG dealt by ALL squad members +25% (Anomaly/Disorder Buff Multiplier bracket, like Vivian's Prophetic Tears) - the squad half is the 'M1: squad Disorder DMG +25%' team buff, never tick both. Her Lightning Surge ignores 15% All-Attribute RES: applies only to the four Lightning Surge disorder variants, NOT to her Polarity Disorder. +10 Energy on Ultimate (resource)."
+        },
+        "2": {
+          "name": "Nightmare in the Mist",
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "anomaly_proficiency", "value": 35 },
+            { "kind": "dmg_bonus", "value": 0.25 }
+          ],
+          "note": "While in Hunter's Overture and for 20s after leaving it: Kafka's Anomaly Proficiency +35 and DMG +25% - her EX loop keeps it effectively permanent."
+        },
+        "3": {
+          "name": "Twilight Trill",
+          "note": "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 - motion values only, not modeled (her disorder_variants' AP coefficients stay at the Lv. 12 values)."
+        },
+        "4": {
+          "name": "Hunting by Moonlight",
+          "note": "When the heavy attack of ANY squad member's Chain Attack strikes a Stunned, anomalous enemy, it triggers Lightning Surge for 60% of the original Disorder DMG (once per enemy per Stun). No buff of its own: it is the 'Lightning Surge (M4: Chain vs Stunned)' disorder variant - pick that variant in Disorder mode if you own M4 (the enemy is Stunned: read the stunned column)."
+        },
+        "5": {
+          "name": "A Journey Dedicated to the Finality",
+          "note": "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 - motion values only, not modeled."
+        },
+        "6": {
+          "name": "Castle of Intertwined Fates",
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "def_red", "value": 0.30, "disorder_variants": ["ls_recitative"] }
+          ],
+          "note": "DMG of EX Special Attack: Nocturne Hunt - Recitative AND the Lightning Surge it triggers ignores 30% of the target's DEF (def_red bracket, multiplicative with PEN Ratio). Modeled here for the 'ls_recitative' variant; the Recitative HIT itself is the 'M6: Recitative ignores 30% DEF' rider (direct mode, EX Special tag - tick it for Recitative only, Aria shares the tag). Not modeled: up to 6 consecutive EX Specials per Hunter's Overture, the next 6 EX Specials at half Energy after her Ultimate, Recitative Anomaly Buildup +45%."
+        }
+      },
+      "riders": [
+        {
+          "name": "M6: Recitative ignores 30% DEF",
+          "requires": { "mindscape": 6 },
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "def_red", "value": 0.30, "skill_tag": "ex_special", "modes": ["direct"] }
+          ],
+          "note": "Requires M6. The Recitative hit ignores 30% DEF - tick ONLY when the calculated EX Special is Nocturne Hunt - Recitative (Aria shares the 'ex_special' tag but does not get it). Its Lightning Surge half rides the M6 toggle in Disorder mode."
+        }
+      ],
+      "team_buffs": [
+        {
+          "name": "Terminating Sonata: squad Disorder stun floor",
+          "self_duplicate_of": "core_passive",
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "disorder_stun_floor", "value": 0.40, "modes": ["disorder"] }
+          ],
+          "note": "Her Core Passive as a support: when ANY squad member deals Disorder DMG, the Stun DMG Multiplier is at least 140% (x1.40 on an unstunned enemy; a stunned one at <= 140% is treated as 140%). Same in-game effect as her core_passive - never tick both."
+        },
+        {
+          "name": "M1: squad Disorder DMG +25%",
+          "max_stacks": 1,
+          "effects": [
+            { "kind": "anomaly_buff", "value": 0.25, "modes": ["disorder"] }
+          ],
+          "note": "Requires Kafka at Mindscape 1. Disorder DMG dealt by all squad members +25% (Anomaly/Disorder Buff Multiplier bracket). Same as her M1 mindscape's squad half - never apply both at once."
+        }
+      ],
+      "disorder_variants": [
+        {
+          "key": "polarity",
+          "name": "Polarity Disorder (Discordant Echo / Ultimate)",
+          "fraction": 0.25,
+          "ap_coeff": 0.28,
+          "note": "Basic Attack: Discordant Echo (90 Improvised Performance) and Ultimate: Requiem for Yesterday final hit on an anomalous enemy: 25% of the original Disorder DMG + 2800% of Kafka's AP at Lv. 12 ({CAL:14.2+Lv x 1.15, x100}% -> coefficient 0.28, Yanagi's 3200% = 0.32 convention). Does not remove the anomaly; Discordant Echo also extends an Electric anomaly by 3s (max 10s, 13s with her Additional Ability)."
+        },
+        {
+          "key": "ls_recitative",
+          "name": "Lightning Surge (EX Recitative final hit)",
+          "fraction": 0.15,
+          "ap_coeff": 0.20,
+          "note": "EX Special Attack: Nocturne Hunt - Recitative's final hit on an anomalous enemy: 15% of the original Disorder DMG + 2000% of Kafka's AP at Special Lv. 12 ({CAL:1040+Lv x 80}% -> 0.20). On an Electric anomaly it does not trigger a new anomaly. Her M6 makes it ignore 30% DEF."
+        },
+        {
+          "key": "ls_core",
+          "name": "Lightning Surge (enemy attacks, once / 10s)",
+          "fraction": 0.03,
+          "ap_coeff": 0.046,
+          "note": "Core Passive, max core: when an anomalous enemy attacks, Lightning Surge for 3% of the original Disorder DMG + 460% of Kafka's AP (0.046), once per enemy every 10s. The recorded DMG bounces to up to 3 nearby enemies at -50% per bounce (multi-target, not modeled)."
+        },
+        {
+          "key": "ls_basic",
+          "name": "Lightning Surge (Basic 4th hit)",
+          "fraction": 0.01,
+          "ap_coeff": 0.023,
+          "note": "Basic Attack: Torture 4th hit's final hit on an anomalous enemy: 1% of the original Disorder DMG + 230% of Kafka's AP at Basic Lv. 12 ({CAL:110+Lv x 10}% -> 0.023)."
+        },
+        {
+          "key": "ls_m4",
+          "name": "Lightning Surge (M4: Chain vs Stunned)",
+          "fraction": 0.60,
+          "ap_coeff": 0.0,
+          "requires_mindscape": 4,
+          "note": "Mindscape 4: when the heavy attack of ANY squad member's Chain Attack strikes a Stunned, anomalous enemy - 60% of the original Disorder DMG, no AP term stated; once per enemy per Stun. Read the stunned column."
+        }
+      ],
+      "default_engine": "requiem_araneae",
+      "_note": "Electric ANOMALY attacker, faction 'unknown_realm' (nanoka camp 18 'Unknown Realm', shared with Robin; no other agent belongs to it). Added 2026-12-02, PROVISIONAL - nanoka ONLY (frzyc has no Kafka entry, there is no Lin-0 guide). USER DECISION 2026-12-02: the NEWEST data (3.5.0+20904810 beta) is used. It differs from live 3.4 in two numbers: core Anomaly Proficiency +84 (3.4: +90) and the Disorder stun floor 40% (3.4: 35%) - a swap back is data-only. Lv. 60 stats = base + growth x 59 + promotion: HP 626 + 84.9779 x 59 + 2149 = 7788.70, ATK 126 + 7.586 x 59 + 224 = 797.57, DEF 49 + 6.6882 x 59 + 169 = 612.60 -> stored FLOORED 7788/797/612 (nanoka-agent convention, Phoenix/Anby; Yanagi shares these raw stats but stores the frzyc-rounded 7789/798/613); Impact 86, AM 112, AP 114, Energy Regen 1.2; coreStats ATK+75 AP+54 plus the core's unconditional AP+84 -> core_skill_bonuses AP 138. HER DAMAGE IS PARTIAL DISORDERS: pick one of her disorder_variants in Disorder mode (replaced element = the anomaly on the enemy, Electric allowed). Each follows Yanagi's calibrated rule: fraction x (base + time decay) + Disorder-mult additives at full + ap_coeff x AP/100. AP COEFFICIENT UNITS: the datamine prints 'X% of Kafka's Anomaly Proficiency' (Ult 2800%, Recitative 2000%, core 460%, Basic 230% at Lv. 12); Yanagi's printed 3200% is the calibrated coefficient 0.32, so coefficient = printed % / 10000. Lightning Surge counts as Disorder DMG (every Disorder buff reaches it) and bounces to 3 nearby enemies at -50% each (multi-target, not modeled). MULTIPLIERS at skill Lv. 12 (direct mode, type them with the matching tag): Basic Attack: Torture 140.5 / 173.7 / 314.2 / 817.5% ('basic'); Basic Attack: Discordant Echo 2147.0% ('basic'); Dash Attack: Plunder 201.6% ('dash'); Dodge Counter: Ephemeral 650.7% ('dodge_counter'); Special Attack: Nocturne Hunt 65.7% and - Delirium 206.1% ('special'); EX Special Attack: Nocturne Hunt - Recitative 838.1% per round, final round 838.1% + 285.9% ('ex_special'); EX Special Attack: Nocturne Hunt - Aria 476.8% per round, final round 476.8% + 279.1% ('ex_special'; +50% Anomaly Buildup Rate on a non-Electric-anomalous enemy); Chain Attack: Moonlight Concerto 2139.8% ('chain'); Ultimate: Requiem for Yesterday 3990.5% ('ultimate'); Quick Assist: Caress 142.7% ('quick_assist'); Assist Follow-Up: Monologue 866.6% ('assist_followup'; her Defensive Assist: Dominance deals Daze only)."
+    },
+    "robin": {
+      "name": "Robin",
+      "attribute": "ether",
+      "specialty": "defense",
+      "faction": "unknown_realm",
+      "level": 60,
+      "base_hp": 8754,
+      "base_atk": 675,
+      "base_def": 706,
+      "impact": 90,
+      "energy_regen": 1.2,
+      "anomaly_mastery": 96,
+      "anomaly_proficiency": 95,
+      "core_skill_bonuses": { "base_atk": 75, "hp_pct": 0.18 },
+      "core_passive": {
+        "name": "Polyphonic Resonance: Rousing Aria (self)",
+        "max_stacks": 1,
+        "effects": [ { "kind": "dmg_bonus", "value": 0.20 } ],
+        "note": "Core Passive, max core: whenever a squad member gains Harmonic Shield (any of her shield-granting skills, incl. her 10s-cooldown Aftershocks) they enter Rousing Aria - DMG +20% for 20s. Lin-0 (Mobalytics, 2026-12-02): applying the shield is what grants it, and her Aftershocks fire even on Defensive Assists, so it is effectively always up. This self copy matters only when Robin is the calculated attacker; the squad half is the 'Rousing Aria: squad DMG +20%' team buff - never tick both."
+      },
+      "mindscapes": {
+        "1": {
+          "name": "Life Is Like a Song",
+          "max_stacks": 1,
+          "effects": [ { "kind": "def_red", "value": 0.20 } ],
+          "note": "Whenever Accent Beat is consumed (on entering Backstage Concerto), ALL squad members' DMG ignores 20% of the target's DEF for 80s - Lin-0: a DEF Ignore buff, multiplicative with PEN Ratio (def_red bracket), effectively permanent in her loop. Squad half = the 'M1: squad DEF ignore 20%' team buff, never tick both. The Harmonic Protection special shield is defensive (not modeled)."
+        },
+        "2": {
+          "name": "Talent and Dedication",
+          "max_stacks": 1,
+          "effects": [ { "kind": "res_shred", "value": 0.15 } ],
+          "note": "When Robin uses an Aftershock, ALL squad members' DMG ignores 15% All-Attribute RES for 20s - her Aftershock cooldown is 10s, so Lin-0 calls it effectively always up. Squad half = the 'M2: squad RES ignore 15%' team buff, never tick both."
+        },
+        "3": {
+          "name": "Why Do We Sing?",
+          "note": "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 - motion values only (Lin-0: each also adds +60 to the Guardian Aria DEF cap - defensive, not modeled)."
+        },
+        "4": {
+          "name": "Onstage and Backstage",
+          "max_stacks": 1,
+          "effects": [ { "kind": "dmg_bonus", "value": 0.10 } ],
+          "note": "Robin's own DMG +10% (self only). Once every 60s a non-upgraded Songs in Harmony becomes a free EX Seismic Chorus (Daze/uptime, not modeled)."
+        },
+        "5": {
+          "name": "The Song Ends, but We Remain",
+          "note": "Basic Attack, Dodge, Assist, Special Attack and Chain Attack Lv. +2 - motion values only (+60 Guardian Aria DEF per Lin-0, not modeled)."
+        },
+        "6": {
+          "name": "The Sky Is Where Birds Belong",
+          "max_stacks": 1,
+          "effects": [ { "kind": "crit_rate", "value": 1.0, "skill_tag": "ex_special" } ],
+          "note": "EX Special Attack: Seismic Chorus (her only EX Special) is guaranteed to CRIT (+100% CRIT Rate on 'ex_special' hits, Caesar M6 precedent). Its Max-HP-based extra DMG doubles (140% -> 280% of Max HP at Lv. 12 - see the recipe in her _note). NOT MODELED: Sharp DMG +15% for all squad members under Guardian Aria - Sharp DMG is the Armorer mechanic, which this calculator does not model and no Armorer is in the roster (Lin-0 calls it the bulk of M6's value for Armorer teams)."
+        }
+      },
+      "team_buffs": [
+        {
+          "name": "Rousing Aria: squad DMG +20%",
+          "self_duplicate_of": "core_passive",
+          "max_stacks": 1,
+          "effects": [ { "kind": "dmg_bonus", "value": 0.20 } ],
+          "note": "Core Passive as a support: every squad member who gains Harmonic Shield deals +20% DMG for 20s - Lin-0: effectively always up (her Aftershocks keep re-applying the shield). Ordinary DMG% bracket. Same as her core_passive - never tick both."
+        },
+        {
+          "name": "Rhythmic Resonance: Stun agents ATK +800",
+          "max_stacks": 1,
+          "condition": { "teammate_specialty_any_of": ["armorer", "stun"] },
+          "effects": [ { "kind": "flat_atk", "value": 800, "specialties": ["stun"] } ],
+          "note": "Additional Ability - needs an Armorer or Stun squadmate. ALL STUN characters in the squad gain 80 + 12 per Robin level ATK, capped at 800 (= 800 at Lv. 60) - Lin-0: unconditional, up at all times. Flat ATK; applies ONLY when the calculated (on-field) agent is a Stun specialist - for anyone else the toggle is inert. The +3000 Decibels on entering the battlefield is a resource."
+        },
+        {
+          "name": "M1: squad DEF ignore 20%",
+          "max_stacks": 1,
+          "effects": [ { "kind": "def_red", "value": 0.20 } ],
+          "note": "Requires Robin at Mindscape 1. Accent Beat consumed -> ALL squad members' DMG ignores 20% DEF for 80s (def_red bracket, multiplicative with PEN Ratio - Lin-0). Same as her M1 mindscape - never apply both at once."
+        },
+        {
+          "name": "M2: squad RES ignore 15%",
+          "max_stacks": 1,
+          "effects": [ { "kind": "res_shred", "value": 0.15 } ],
+          "note": "Requires Robin at Mindscape 2. After any of her Aftershocks: ALL squad members ignore 15% All-Attribute RES for 20s (10s Aftershock cooldown - always up). Same as her M2 mindscape - never apply both at once."
+        }
+      ],
+      "default_engine": "iridescent_starsong",
+      "_note": "Ether DEFENSE support, faction 'unknown_realm' (nanoka camp 18 'Unknown Realm', shared with Kafka). Released 2026-11-25. Added 2026-12-02, PROVISIONAL - nanoka 3.5.0+20904810 (newest, user decision; text-only differences from live 3.4) - frzyc has no Robin entry; behaviour cross-checked against Lin-0's Mobalytics guide '/zzz/builds/robin-build' (updated 2026-12-02). Lv. 60 stats = base + growth x 59 + promotion: HP 704 + 95.5238 x 59 + 2415 = 8754.90, ATK 108 + 6.3517 x 59 + 193 = 675.75, DEF 57 + 7.6993 x 59 + 195 = 706.26 -> stored FLOORED 8754/675/706 (nanoka-agent convention); Impact 90, AM 96, AP 95, Energy Regen 1.2; max core ATK+75, HP+18%. Her value is her SQUAD BUFFS (team_buffs): Rousing Aria DMG +20%, +800 ATK to Stun agents, M1 DEF ignore 20%, M2 RES ignore 15%, plus her signature's Aftershock squad DMG. NOT MODELED: Guardian Aria (squad DEF while she is in Backstage Concerto + 15s: +80 DEF per 1,000 of her INITIAL Max HP above 16,000, cap +800 at 26,000 HP at Special Lv. 12; x1.25 = up to +1,000 when she enters with an Accent Beat) - DEF feeds no modeled damage; Harmonic Shield amounts (2/4/4/8% of her initial Max HP, total cap 12%); Starglow / Accent Beat / Backstage Concerto resources; Maim energy. Her Aftershocks (Special Attack: Songs in Harmony, EX Special Attack: Seismic Chorus, Assist Follow-Up: Perfect Rhythm) count as Aftershock - tick the Aftershock checkbox. SEISMIC CHORUS HP TERM (recipe): its heavy attack adds 140% of her Max HP (Special Lv. 12: {CAL:0.44+Lv x 0.08, x100}%; 280% at M6) - add 1.40 x HP / ATK (2.80 at M6) to the 1036.1% multiplier. MULTIPLIERS at skill Lv. 12: Basic Attack: Gentle Notes 76.0 / 88.0 / 230.7% ('basic'); Dash Attack: Musical Featherstep 252.6% ('dash'); Dodge Counter: Twinkling Rhythm 663.4% ('dodge_counter'); Special Attack: All Voices Sing With Me 338.6% ('special'); Special Attack: Songs in Harmony 280.8% ('special' + Aftershock); EX Special Attack: Seismic Chorus 1036.1% (+ HP term; 'ex_special' + Aftershock); Chain Attack: Booming Beat 1379.0% ('chain'); Ultimate: Stellar Concerto 4564.6% ('ultimate'); Entry Skill: Moment of Starglow 2969.0% ('quick_assist' - it counts as a Quick Assist); Quick Assist: Last-Minute Entrance 74.8% ('quick_assist'); Assist Follow-Up: Shining Aid 919.1% ('assist_followup'); Counter Assist: Neverending Harmony 2423.9%; Assist Follow-Up: Perfect Rhythm 318.5% ('assist_followup' + Aftershock)."
     }
   }
 }

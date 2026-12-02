@@ -371,6 +371,16 @@ class CalcConfig:
             coefficient ``(5% + level × 2.25%)`` (anomalies.json) — the
             second, AP-scaling part of her damage (GO's ``anom_flat_dmg``).
             ⚠️ PROVISIONAL.
+        disorder_variant: Key of one of the ATTACKER's own partial-
+            Disorder triggers (``Agent.disorder_variants`` — Kafka's
+            Polarity Disorder and Lightning Surges). Disorder mode only
+            (``disorder_replaced`` = the anomaly present on the enemy, its
+            own element allowed); mutually exclusive with
+            ``polarity_disorder``. Per trigger: the variant's ``fraction``
+            of the base Disorder + Disorder-mult additives at full + its
+            ``ap_coeff`` × AP/100 — Yanagi's calibrated Polarity rule with
+            per-trigger numbers. A variant with ``requires_mindscape``
+            needs that mindscape toggled. ⚠️ PROVISIONAL.
         sheer_force_flat: Extra FLAT Sheer Force from external buffs
             (kit sources — Lucia's squad buff — add on top automatically).
             Sheer mode only.
@@ -441,6 +451,7 @@ class CalcConfig:
     external_disorder_mult_add: float = 0.0
     polarity_disorder: bool = False
     polarity_special_level: int = 12
+    disorder_variant: str | None = None
     unbuffed_share: float = 0.0
     sheer_force_flat: float = 0.0
     external_sheer_dmg: list[float] = field(default_factory=list)
@@ -781,6 +792,61 @@ _LIST_KINDS = ("dmg_bonus", "dmg_taken", "daze_bonus", "anomaly_buff",
                "sheer_dmg")
 
 
+def _partial_disorder(
+    agent: Agent, config: "CalcConfig", anomaly_data: AnomalyData,
+) -> tuple[str, float, float] | None:
+    """The PARTIAL Disorder a config asks for, as ``(label, fraction,
+    ap_coeff)``, or ``None`` for a full Disorder.
+
+    Two sources share one rule (fraction × base Disorder + additives at
+    full + ap_coeff × AP/100): Yanagi's legacy ``polarity_disorder`` flag
+    (numbers in anomalies.json, coefficient set by her Special level) and
+    the attacker's own ``disorder_variants`` (Kafka). Shared by
+    :func:`calculate_anomaly` and the optimizer's anomaly fast path.
+
+    Raises:
+        CalcError: a variant outside Disorder mode, combined with
+            ``polarity_disorder``, unknown to the attacker, or missing its
+            required mindscape.
+    """
+    key = config.disorder_variant
+    if key is not None:
+        if config.polarity_disorder:
+            raise CalcError(
+                "'disorder_variant' and 'polarity_disorder' are mutually "
+                "exclusive - pick one partial Disorder"
+            )
+        if config.disorder_replaced is None:
+            raise CalcError(
+                f"'disorder_variant' {key!r} is Disorder-mode only - set "
+                f"'disorder_replaced' to the anomaly on the enemy"
+            )
+        variant = agent.disorder_variants.get(key)
+        if variant is None:
+            options = list(agent.disorder_variants) or "none"
+            raise CalcError(
+                f"Agent '{agent.name}' has no Disorder variant {key!r}; "
+                f"options: {options}"
+            )
+        # Enforced only against a TOGGLEABLE mindscape. A documentation-
+        # only one (Kafka's M4 has no buff of its own) cannot be ticked,
+        # so picking its variant is the ownership declaration.
+        level = variant.requires_mindscape
+        required = agent.mindscapes.get(level) if level is not None else None
+        if (required is not None and required.buff is not None
+                and not config.mindscapes.get(level)):
+            raise CalcError(
+                f"{variant.name} needs {agent.name}'s Mindscape {level} - "
+                f"toggle it on"
+            )
+        return variant.name, variant.fraction, variant.ap_coeff
+    if config.polarity_disorder and config.disorder_replaced is not None:
+        polarity = anomaly_data.polarity
+        return ("Polarity Disorder", polarity.fraction,
+                polarity.coefficient(config.polarity_special_level))
+    return None
+
+
 def _resolve_deferred_crit_dmg(
     kit: dict, crit_dmg_total: float
 ) -> tuple[float, list[dict]]:
@@ -935,6 +1001,7 @@ def _kit_contributions(
               "refringe": 0.0,
               "anomaly_crit_rate": 0.0, "anomaly_crit_dmg": 0.0,
               "anomaly_hits_add": 0.0,
+              "abloom_ratio": 0.0, "disorder_stun_floor": 0.0,
               "dmg_bonus": [], "dmg_taken": [], "daze_bonus": [],
               "anomaly_buff": [], "sheer_dmg": [],
               "deferred_crit_dmg": [], "deferred_flat_atk": [],
@@ -994,6 +1061,18 @@ def _kit_contributions(
                 continue
             if (effect.element_not is not None and not element_gate_waived
                     and effect.element_not == dealt_element):
+                continue
+            # Receiver gate: the ON-FIELD agent's Specialty (Robin's "all
+            # Stun characters in the squad gain 800 ATK").
+            if (effect.specialties is not None
+                    and agent.specialty not in effect.specialties):
+                continue
+            # Partial-Disorder gate: only while the owner's matching
+            # variant is the calculated burst (Kafka's Lightning Surge
+            # RES / DEF ignore, which her Polarity Disorder does not get).
+            if effect.disorder_variants is not None and (
+                    mode != "disorder"
+                    or config.disorder_variant not in effect.disorder_variants):
                 continue
             # Severian's Optimal Setup: flat ATK from the owner's TOTAL
             # CRIT Rate — parked like the CRIT DMG case below, resolved by
@@ -1073,6 +1152,10 @@ def _kit_contributions(
                 amount = value * stacks
             if effect.kind in _LIST_KINDS:
                 totals[effect.kind].append(amount)
+            elif effect.kind == "disorder_stun_floor":
+                # A floor, not a bonus: two sources (Kafka's core and its
+                # squad twin ticked by mistake) never add up.
+                totals[effect.kind] = max(totals[effect.kind], amount)
             else:
                 totals[effect.kind] += amount
             record(f"{owner}{buff.name}", effect.kind, amount)
@@ -2016,6 +2099,9 @@ def calculate_anomaly(
         except Exception as exc:
             raise CalcError(str(exc)) from None
         luminize_name = provider.luminize.skills[lum.skill].name
+    # Partial Disorder (Yanagi's Polarity / the attacker's variants):
+    # validated up front, applied in the Disorder branches below.
+    partial = _partial_disorder(agent, config, anomaly_data)
     # Additive burst-multiplier buffs (kit sources join below, once the
     # calculation mode is known and the kit is aggregated).
     extra_burst = config.external_disorder_mult_add
@@ -2048,11 +2134,12 @@ def calculate_anomaly(
         # exception: it fires on the enemy's EXISTING anomaly — including
         # her own Shock (same element) — without replacing it, so it may be
         # same-element.
-        if replaced_key == attr and not config.polarity_disorder:
+        if replaced_key == attr and partial is None:
             raise CalcError(
                 "Disorder needs a different element: the replaced anomaly "
                 "matches the agent's own attribute (use polarity_disorder "
-                "for Yanagi's same-element Polarity Disorder)"
+                "for Yanagi's same-element Polarity Disorder, or the "
+                "agent's disorder_variant)"
             )
         replaced = anomaly_data.anomalies[replaced_key]
         try:
@@ -2063,8 +2150,8 @@ def calculate_anomaly(
         if rule is None:
             raise CalcError(f"No Disorder rule for element '{replaced_key}'")
         kind = "disorder"
-        name = (f"Polarity Disorder ({replaced.name})"
-                if config.polarity_disorder else f"Disorder ({replaced.name})")
+        name = (f"{partial[0]} ({replaced.name})"
+                if partial is not None else f"Disorder ({replaced.name})")
         dealt_element = replaced_key
         hits = 1
     elif config.abloom:
@@ -2149,7 +2236,7 @@ def calculate_anomaly(
         )
     elif kind == "disorder":
         disorder_additive = extra_burst + kit["disorder_mult_add"]
-        if config.polarity_disorder:
+        if partial is not None:
             # Polarity Disorder (Yanagi): reduce ONLY the base Disorder
             # (base + time decay) to 15%; the Disorder-mult additives
             # (Yanagi's core +250%, etc.) apply at FULL, NOT reduced. Plus
@@ -2157,12 +2244,12 @@ def calculate_anomaly(
             # 2026-07-05 (controlled solo, elapsed 0-3s all within 0.3% —
             # see DOCS/sources.md): 0.15 x (4.5 + 1.25 x (10 - t)) + 2.5
             # + coeff x AP/100 reproduced the whole decay cycle exactly.
+            # Kafka's variants reuse the rule with their own fraction.
             base_disorder = formulas.burst_conversion_mult(
                 rule.base, rule.time_mult, rule.window,
                 config.disorder_elapsed_seconds, extra_mult=0.0,
             )
-            per_proc_mult = (anomaly_data.polarity.fraction * base_disorder
-                             + disorder_additive)
+            per_proc_mult = partial[1] * base_disorder + disorder_additive
         else:
             per_proc_mult = formulas.burst_conversion_mult(
                 rule.base, rule.time_mult, rule.window,
@@ -2363,10 +2450,13 @@ def calculate_anomaly(
         mv = anomaly_data.abloom.mv_per_10_ap[abloom_key]
         m2 = (anomaly_data.abloom.m2_factor if config.mindscapes.get(2)
               else 1.0)
+        # Her Potential's "Abloom DMG ratio +X%" multiplies on top of M2
+        # (user decision 2026-12-02, PROVISIONAL).
         per_proc_mult = (anomaly_data.anomalies[abloom_key].mult
-                         * (mv / 100.0) * (weighted_ap / 10.0) * m2)
+                         * (mv / 100.0) * (weighted_ap / 10.0) * m2
+                         * (1.0 + kit["abloom_ratio"]))
 
-    if config.polarity_disorder:
+    if partial is not None and kind == "disorder":
         # Polarity Disorder adds a second, AP-scaled term on top of the
         # 15% base (GO: anom_flat_dmg = (5% + special-skill-Lv × 2.25%) ×
         # AnomProf). Modeled as an addition to the burst multiplier of
@@ -2375,8 +2465,7 @@ def calculate_anomaly(
         # ⚠️ PROVISIONAL: matches the user's in-game LOWER bound at Lv12
         # (2026-07-05); the median/peak imply a higher effective
         # coefficient — needs a controlled measurement to pin exactly.
-        coeff = anomaly_data.polarity.coefficient(
-            config.polarity_special_level)
+        coeff = partial[2]
         per_proc_mult = per_proc_mult + coeff * (weighted_ap / 100.0)
 
     eff_def = formulas.effective_def(
@@ -2418,6 +2507,12 @@ def calculate_anomaly(
         True, stun_base,
         list(config.external_daze_bonuses) + kit["daze_bonus"],
     )
+    # Kafka's core: Disorder DMG takes at least ×(1 + floor) as its Stun
+    # DMG Multiplier, stunned or not (the kit total is Disorder-gated).
+    if kind == "disorder" and kit["disorder_stun_floor"]:
+        stun_floor = 1.0 + kit["disorder_stun_floor"]
+        stun_off = max(stun_off, stun_floor)
+        stun_on = max(stun_on, stun_floor)
 
     # Anomaly crit zone (Phoenix's Sear; datamine anomaly_crit_mult_):
     # its own multiplier, resolved at the hit — outside the buildup
