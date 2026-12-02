@@ -1468,7 +1468,8 @@ function effectLabel(effect, maxStacks) {
     : (maxStacks > 1 ? "/stack" : "");
   // Mode/element gates (e.g. Velina's Vortex-only RES ignore), Abloom-only
   // riders (Phoenix), receiver Specialty gates (Robin's Stun-only ATK),
-  // partial-Disorder gates (Kafka's Lightning Surge), and Potential
+  // partial-Disorder gates (Kafka's Lightning Surge), replaced-status
+  // gates (Vivian's Corruption-status Disorder bonus), and Potential
   // effects that reach the whole squad.
   const gates = [
     ...(effect.modes || []),
@@ -1479,6 +1480,8 @@ function effectLabel(effect, maxStacks) {
       ? [`${effect.specialties.join("/")} agents only`] : []),
     ...(effect.disorder_variants
       ? [`only: ${effect.disorder_variants.join(", ")}`] : []),
+    ...(effect.disorder_replaced
+      ? [`on ${effect.disorder_replaced.join("/")} Disorder only`] : []),
   ];
   const gate = (gates.length ? ` [${gates.join("/")}]` : "")
     + (effect.squad ? " (squad)" : "");

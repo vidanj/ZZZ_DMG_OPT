@@ -302,6 +302,15 @@ class KitEffect:
     Disorder variants (see :class:`DisorderVariant`): it applies only in
     Disorder mode while ``config.disorder_variant`` is one of these keys
     (Kafka's M1 "Lightning Surge ignores 15% RES", not her Polarity).
+
+    ``disorder_replaced`` gates the effect to Disorders on one of these
+    anomaly STATUSES: it applies only in Disorder mode while
+    ``config.disorder_replaced`` (the anomaly being replaced — for a
+    partial Disorder, the one on the enemy) is in the list. Vivian's
+    Prophetic Tears: "the Corruption status' Disorder DMG +12%" =
+    ``["ether"]``. The plain ``element`` gate cannot say this: an effect
+    listing a disorder mode skips it (see above). Only valid with
+    ``modes`` exactly ``["disorder"]``.
     """
 
     kind: str
@@ -316,6 +325,7 @@ class KitEffect:
     element_not: str | None = None
     specialties: tuple[str, ...] | None = None
     disorder_variants: tuple[str, ...] | None = None
+    disorder_replaced: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -753,6 +763,21 @@ def _parse_kit_buff(raw, where: str, allow_squad: bool = False,
                     f"non-empty list of variant keys"
                 )
             variants = tuple(variants)
+        replaced = item.get("disorder_replaced")
+        if replaced is not None:
+            if (not isinstance(replaced, list) or not replaced
+                    or any(e not in ELEMENTS for e in replaced)):
+                raise AgentError(
+                    f"{where}: effect 'disorder_replaced' must be a "
+                    f"non-empty list from {list(ELEMENTS)}"
+                )
+            if modes != ("disorder",):
+                raise AgentError(
+                    f"{where}: effect 'disorder_replaced' needs 'modes' "
+                    f"exactly ['disorder'] (it gates Disorders on a "
+                    f"given anomaly status)"
+                )
+            replaced = tuple(replaced)
         effects.append(KitEffect(kind=kind, value=float(value),
                                  skill_tag=skill_tag, scaling=scaling,
                                  modes=modes, element=element,
@@ -761,7 +786,8 @@ def _parse_kit_buff(raw, where: str, allow_squad: bool = False,
                                  abloom_only=flags["abloom_only"],
                                  element_not=element_not,
                                  specialties=specialties,
-                                 disorder_variants=variants))
+                                 disorder_variants=variants,
+                                 disorder_replaced=replaced))
     condition = raw.get("condition")
     if condition is not None:
         if not isinstance(condition, dict) or not condition:

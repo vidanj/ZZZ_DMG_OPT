@@ -249,6 +249,8 @@ def frontend_payload(data: AppData) -> dict:
                                     if e.specialties else None),
                     "disorder_variants": (list(e.disorder_variants)
                                           if e.disorder_variants else None),
+                    "disorder_replaced": (list(e.disorder_replaced)
+                                          if e.disorder_replaced else None),
                     "scaling": (
                         None if e.scaling is None else {
                             "input": e.scaling.input,

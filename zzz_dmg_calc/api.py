@@ -1074,6 +1074,16 @@ def _kit_contributions(
                     mode != "disorder"
                     or config.disorder_variant not in effect.disorder_variants):
                 continue
+            # Replaced-status gate: only Disorders on these anomaly
+            # statuses (Vivian's Prophetic Tears: "the Corruption status'
+            # Disorder DMG"). The status is the anomaly being replaced -
+            # for a partial Disorder, the one on the enemy.
+            if effect.disorder_replaced is not None and (
+                    mode != "disorder"
+                    or config.disorder_replaced is None
+                    or config.disorder_replaced.lower()
+                    not in effect.disorder_replaced):
+                continue
             # Severian's Optimal Setup: flat ATK from the owner's TOTAL
             # CRIT Rate — parked like the CRIT DMG case below, resolved by
             # calculate() / calculate_sheer() once every CRIT Rate source
